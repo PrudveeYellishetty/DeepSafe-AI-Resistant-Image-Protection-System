@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Conda
+.conda/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environment
+.env
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project specific
+temp/*
+!temp/.gitkeep
+output/*
+!output/.gitkeep
+*.log
+
+# Large model files
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+models/
+
+# Temporary images
+*_fawkes_*.jpg
+*_mist_*.jpg
+*_photoguard_*.jpg
+*_metadata_*.jpg
+*_watermarked_*.jpg
+
+# User uploads (if using API)
+uploads/
+
+# Metadata sidecars (keep optional)
+*_metadata.json

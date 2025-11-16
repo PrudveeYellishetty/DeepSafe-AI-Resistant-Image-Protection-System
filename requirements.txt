@@ -1,0 +1,6 @@
+# Common Requirements for Metadata and Watermark
+# Install in base/main environment or any Python 3.8+ environment
+
+pillow>=10.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
