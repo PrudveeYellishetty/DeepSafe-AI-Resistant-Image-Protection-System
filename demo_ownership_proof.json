@@ -1,0 +1,35 @@
+{
+  "watermarks": {
+    "f39f21d9d4e3df7e": {
+      "registration_id": "f39f21d9d4e3df7e",
+      "owner": "John Doe",
+      "registered_at": "2025-11-17T16:02:43.819562",
+      "original_hash": "e4e7a3590ec933007b2fcfded5ea8ee5b2c13da9bdd9f20b7f4986984bbc8359",
+      "watermarked_hash": "70661a2703c8e6e5c24ec13239e954fa61619deb9f6fb1fc6b9992fe3dffc301",
+      "dct_signature": {
+        "mean": -2.6673378944396973,
+        "std": 54.24363708496094,
+        "mean_abs": 33.28927230834961,
+        "max": 483.4435729980469,
+        "min": -563.2781982421875,
+        "positive_ratio": 0.4852430555555556,
+        "region_shape": [
+          48,
+          48
+        ],
+        "diff_mean": -4.550825119018555,
+        "diff_std": 70.4671630859375,
+        "diff_mean_abs": 21.20667266845703,
+        "has_original": true
+      },
+      "signal_confidence": 31.428525924682617,
+      "original_filename": "photo1_resized.jpg",
+      "watermarked_filename": "ownership_proof_demo.jpg",
+      "metadata": {
+        "purpose": "Ownership proof demo",
+        "created": "2025-11-17T16:02:42.501090",
+        "contact": "john.doe@example.com"
+      }
+    }
+  }
+}

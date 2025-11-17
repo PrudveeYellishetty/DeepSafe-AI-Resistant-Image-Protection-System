@@ -418,12 +418,31 @@ class ProtectionVerifier:
     def save_results(self, results: Dict, output_path: str):
         """Save results to JSON file."""
         try:
+            # Convert numpy types to native Python types for JSON serialization
+            def convert_to_native(obj):
+                if isinstance(obj, dict):
+                    return {k: convert_to_native(v) for k, v in obj.items()}
+                elif isinstance(obj, list):
+                    return [convert_to_native(item) for item in obj]
+                elif hasattr(obj, 'item'):  # numpy types
+                    return obj.item()
+                elif isinstance(obj, np.bool_):
+                    return bool(obj)
+                elif isinstance(obj, (np.integer, np.floating)):
+                    return float(obj) if isinstance(obj, np.floating) else int(obj)
+                else:
+                    return obj
+            
+            results_serializable = convert_to_native(results)
+            
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
             with open(output_path, 'w') as f:
-                json.dump(results, f, indent=2)
+                json.dump(results_serializable, f, indent=2)
             logger.info(f"\n✓ Results saved to: {output_path}")
         except Exception as e:
             logger.error(f"Failed to save results: {e}")
+            import traceback
+            traceback.print_exc()
 
 
 def main():

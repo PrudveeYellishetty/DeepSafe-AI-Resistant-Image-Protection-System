@@ -56,7 +56,21 @@ def run_fawkes_protection(input_path: str, output_path: str, mode: str = 'high')
         img = Image.open(input_path)
         img_array = np.array(img)
         
+        # Map mode to perturbation threshold
+        # Based on research: higher threshold = stronger protection but potentially more visible
+        # These values are carefully chosen to balance invisibility and effectiveness
+        PERTURBATION_MAP = {
+            'low': 0.005,      # Minimal protection, fastest, completely invisible
+            'mid': 0.020,      # Medium protection, invisible to human eye, good security
+            'high': 0.030,     # Strong protection, virtually invisible, high security
+            'ultra': 0.045     # Maximum protection, may have subtle artifacts
+        }
+        
+        # Get perturbation threshold based on mode
+        perturbation_threshold = PERTURBATION_MAP.get(mode, 0.020)  # Default to 'mid'
+        
         logger.info(f"Initializing Fawkes protector (mode: {mode})")
+        logger.info(f"Perturbation threshold: {perturbation_threshold} (invisibility vs security balance)")
         
         # Initialize Fawkes
         gpu_id = '0' if is_gpu_available() else '-1'
@@ -86,16 +100,16 @@ def run_fawkes_protection(input_path: str, output_path: str, mode: str = 'high')
         shutil.copy2(input_path, temp_input)
         
         try:
-            # Fawkes run_protection (API doesn't use 'mode' parameter)
-            # Mode is set during initialization, perturbation strength via 'th'
+            # Apply Fawkes protection with configured threshold
             protector.run_protection(
                 image_paths=[temp_input],
-                th=0.008  # Perturbation threshold
+                th=perturbation_threshold  # Use mode-based threshold
             )
             
-            # Fawkes saves protected images with _cloaked suffix
-            protected_path = temp_input.replace(os.path.splitext(temp_input)[1], 
-                                               f"_cloaked{os.path.splitext(temp_input)[1]}")
+            # Fawkes saves protected images with _cloaked suffix as PNG
+            # It removes the extension and adds _cloaked.png
+            temp_base = os.path.splitext(temp_input)[0]
+            protected_path = f"{temp_base}_cloaked.png"
             
             if os.path.exists(protected_path):
                 # Move to desired output location

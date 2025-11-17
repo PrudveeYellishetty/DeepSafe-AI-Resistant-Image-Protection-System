@@ -193,7 +193,7 @@ class DeepSafePipeline:
                 success, output = self.run_conda_script(
                     "fawkes",
                     str(self.pipeline_dir / "run_fawkes.py"),
-                    [str(current_file), str(fawkes_output)]
+                    [str(current_file), str(fawkes_output), "--mode", "mid"]  # Medium protection
                 )
                 
                 if success:

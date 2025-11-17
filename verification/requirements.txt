@@ -17,3 +17,8 @@ ultralytics>=8.0.0
 # DeepFace - Face recognition and verification
 deepface>=0.0.75
 tensorflow>=2.0.0  # Backend for DeepFace
+
+# Stable Diffusion 1.5 Testing
+diffusers>=0.21.0
+transformers>=4.30.0
+accelerate>=0.20.0
