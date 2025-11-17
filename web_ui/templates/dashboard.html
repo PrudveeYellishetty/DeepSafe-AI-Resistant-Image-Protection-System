@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeepSafe - Live Dashboard</title>
+  <style>
+    body{font-family:Segoe UI,Arial;background:#f4f6fb;color:#222;padding:20px}
+    .card{max-width:1100px;margin:20px auto;background:white;border-radius:10px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+    h1{color:#3b5bd6}
+    .row{display:flex;gap:20px;flex-wrap:wrap}
+    .col{flex:1;min-width:280px}
+    .badge{display:inline-block;padding:6px 12px;background:#667eea;color:white;border-radius:999px;margin-right:6px}
+    .metric{font-size:18px;margin:8px 0}
+    .progress{height:18px;background:#e6eefc;border-radius:9px;overflow:hidden}
+    .progress > .fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);width:0%}
+    .slider-wrap{position:relative;width:100%;max-width:760px;margin:0 auto}
+    .before, .after{display:block;width:100%;}
+    .after{position:absolute;top:0;left:0;overflow:hidden}
+    .handle{position:absolute;top:50%;transform:translateY(-50%);width:4px;background:#fff;height:100%;left:50%;box-shadow:0 0 0 2px rgba(0,0,0,0.1)}
+    .meta{background:#f8f9ff;padding:12px;border-radius:8px;margin-top:12px}
+    .small{font-size:13px;color:#666}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔎 DeepSafe - Live Protection Dashboard</h1>
+    <p class="small">Job: <strong id="job-id">{{ job_id }}</strong></p>
+
+    <div class="row" style="margin-top:14px">
+      <div class="col">
+        <div class="metric">Status: <strong id="status">pending</strong></div>
+        <div class="metric">Stage: <strong id="stage">init</strong></div>
+        <div class="metric">Progress:</div>
+        <div class="progress"><div class="fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="metric">PSNR: <strong id="psnr">-</strong></div>
+        <div class="metric">Processing time: <strong id="ptime">-</strong> seconds</div>
+        <div class="metric">Applied protections:</div>
+        <div id="badges"></div>
+      </div>
+
+      <div class="col">
+        <div class="metric">Before / After Preview</div>
+        <div class="slider-wrap" id="slider-wrap" style="height:400px;background:#ddd">
+          <img id="before-img" class="before" src="/original/{{ job_id }}" alt="Original">
+          <div class="after" id="after-container" style="width:50%">
+            <img id="after-img" class="after" src="/preview/{{ job_id }}?t=0" alt="Protected">
+          </div>
+          <div class="handle" id="handle" style="left:50%"></div>
+        </div>
+        <div class="meta" id="meta-box">Loading metadata...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const jobId = "{{ job_id }}";
+    const statusEl = document.getElementById('status');
+    const stageEl = document.getElementById('stage');
+    const progressFill = document.getElementById('progress-fill');
+    const psnrEl = document.getElementById('psnr');
+    const ptimeEl = document.getElementById('ptime');
+    const badgesEl = document.getElementById('badges');
+    const metaBox = document.getElementById('meta-box');
+    const afterImg = document.getElementById('after-img');
+
+    async function fetchStatus(){
+      try{
+        const res = await fetch(`/dashboard/status/${jobId}`);
+        const data = await res.json();
+        if(data.error){
+          statusEl.textContent = 'error';
+          metaBox.textContent = data.error;
+          return;
+        }
+        statusEl.textContent = data.status || 'pending';
+        stageEl.textContent = data.stage || '-';
+        const pct = Math.min(100, Math.max(0, data.progress || 0));
+        progressFill.style.width = pct + '%';
+        psnrEl.textContent = data.psnr !== null && data.psnr !== undefined ? (data.psnr === Infinity ? '∞' : data.psnr.toFixed(2)+' dB') : '-';
+        if(data.processing_time) ptimeEl.textContent = data.processing_time.toFixed(1);
+        // badges
+        badgesEl.innerHTML = '';
+        if(Array.isArray(data.applied_protections)){
+          data.applied_protections.forEach(p=>{
+            const s = document.createElement('span'); s.className='badge'; s.textContent = p; badgesEl.appendChild(s);
+          });
+        }
+        // metadata viewer
+        metaBox.textContent = JSON.stringify(data, null, 2);
+
+        // refresh protected preview to pick up new image when finished
+        if(pct >= 100 || data.status === 'completed'){
+          afterImg.src = `/preview/${jobId}?t=${Date.now()}`;
+        }
+      }catch(e){
+        console.debug('status fetch failed', e);
+      }
+    }
+
+    // Poll every second
+    const poll = setInterval(fetchStatus, 1000);
+    fetchStatus();
+
+    // Simple slider
+    const wrap = document.getElementById('slider-wrap');
+    const after = document.getElementById('after-container');
+    const handle = document.getElementById('handle');
+    let isDown = false;
+    function setPos(x){
+      const rect = wrap.getBoundingClientRect();
+      let pct = (x - rect.left) / rect.width;
+      pct = Math.max(0, Math.min(1, pct));
+      after.style.width = (pct*100)+'%';
+      handle.style.left = (pct*100)+'%';
+    }
+    wrap.addEventListener('mousedown', e=>{isDown=true; setPos(e.clientX)});
+    window.addEventListener('mousemove', e=>{ if(isDown) setPos(e.clientX)});
+    window.addEventListener('mouseup', ()=>isDown=false);
+
+    // Touch support
+    wrap.addEventListener('touchstart', e=>{ setPos(e.touches[0].clientX); e.preventDefault();});
+    wrap.addEventListener('touchmove', e=>{ setPos(e.touches[0].clientX); e.preventDefault();});
+
+  </script>
+</body>
+</html>
