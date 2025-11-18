@@ -58,8 +58,7 @@ desktop.ini
 ehthumbs.db
 
 # Project specific - Temporary folders
-temp/*
-!temp/.gitkeep
+temp/
 output/*
 !output/.gitkeep
 
