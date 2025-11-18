@@ -1,0 +1,2 @@
+# This file ensures the uploads folder is tracked by git but remains empty
+# User uploaded images will be stored here but not committed (see .gitignore)

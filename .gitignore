@@ -1,3 +1,7 @@
+# ===================================
+# DeepSafe - GitHub Ready .gitignore
+# ===================================
+
 # Python
 __pycache__/
 *.py[cod]
@@ -22,15 +26,21 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+pip-log.txt
+pip-delete-this-directory.txt
 
 # Conda
 .conda/
+*.conda
 
 # Jupyter Notebook
 .ipynb_checkpoints
+*.ipynb
 
 # Environment
 .env
+.env.local
+.env.*.local
 .venv
 
 # IDE
@@ -39,35 +49,140 @@ wheels/
 *.swp
 *.swo
 *~
+*.code-workspace
 
 # OS
 .DS_Store
 Thumbs.db
 desktop.ini
+ehthumbs.db
 
-# Project specific
+# Project specific - Temporary folders
 temp/*
 !temp/.gitkeep
 output/*
 !output/.gitkeep
-*.log
 
-# Large model files
+# Logs
+*.log
+logs/
+*.log.*
+
+# Large model files (DO NOT PUSH)
 *.pth
 *.pt
 *.ckpt
 *.safetensors
+*.pkl
+*.h5
+*.hdf5
 models/
+checkpoints/
+weights/
 
-# Temporary images
+# Temporary images (generated outputs)
 *_fawkes_*.jpg
+*_fawkes_*.png
 *_mist_*.jpg
+*_mist_*.png
 *_photoguard_*.jpg
+*_photoguard_*.png
 *_metadata_*.jpg
 *_watermarked_*.jpg
+*_watermarked_*.png
+*_protected.jpg
+*_protected.png
 
-# User uploads (if using API)
-uploads/
+# User uploads and processed files (DO NOT PUSH)
+web_ui/uploads/*
+!web_ui/uploads/.gitkeep
+web_ui/protected/*
+!web_ui/protected/.gitkeep
 
-# Metadata sidecars (keep optional)
+# API uploads (DO NOT PUSH)
+api/uploads/*
+!api/uploads/.gitkeep
+
+# Test images (keep sample, exclude processed)
+*.jpg
+*.jpeg
+*.png
+*.webp
+!frontend/public/**/*.jpg
+!frontend/public/**/*.png
+!frontend/public/**/*.webp
+!docs/**/*.jpg
+!docs/**/*.png
+
+# Allow specific sample images in root (if needed)
+!sample_image.jpg
+!demo_image.jpg
+
+# Metadata sidecars
 *_metadata.json
+ownership_database.json
+
+# Analysis outputs
+analyze/analysis_output/*
+!analyze/analysis_output/.gitkeep
+analyze/*.jpg
+analyze/*.png
+
+# Next.js Frontend
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/dist/
+frontend/node_modules/
+frontend/.vercel/
+frontend/.turbo/
+frontend/*.tsbuildinfo
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Testing
+coverage/
+.nyc_output/
+htmlcov/
+.tox/
+.pytest_cache/
+.coverage
+.coverage.*
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificates and keys
+*.pem
+*.key
+*.cert
+*.crt
+
+# Compressed files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# External repos (if cloned separately)
+external_repos/fawkes/.git/
+external_repos/photoguard/.git/
+external_repos/mist-v2/.git/
+
+# Cache
+.cache/
+*.cache
