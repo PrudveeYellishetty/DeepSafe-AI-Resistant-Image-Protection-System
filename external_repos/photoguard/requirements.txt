@@ -1,0 +1,23 @@
+# PhotoGuard Dependencies - GPU Version
+# For users with NVIDIA GPU (CUDA support)
+# Install with: pip install -r requirements.txt
+
+# Core ML - GPU Version
+# PyTorch with CUDA support (auto-detects CUDA 11.8 or 12.1)
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Image Processing
+Pillow>=10.0.0
+opencv-python>=4.8.0
+scikit-image>=0.21.0
+numpy>=1.24.0
+
+# CLI & UI
+click>=8.1.0
+tqdm>=4.65.0
+rich>=13.0.0
+
+# Optional: For future metadata/watermarking support
+# piexif>=1.1.3
+# c2pa-python
