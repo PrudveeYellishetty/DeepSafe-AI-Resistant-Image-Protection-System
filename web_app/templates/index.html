@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSafe - AI Image Protection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>🛡️ DeepSafe</h1>
+                    <p class="tagline">Protect Your Photos from AI Deepfakes</p>
+                </div>
+                <div class="status-badge" id="statusBadge">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Online</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" id="protectTabBtn" data-tab="protect">🛡️ Protect Image</button>
+            <button class="tab-btn" id="verifyTabBtn" data-tab="verify">🔍 Verify Image</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="upload-section tab-content active" id="protectTab">
+                <div class="upload-container">
+                    <h2>Upload & Protect Your Image</h2>
+                    <p class="subtitle">Fast • Lightweight • Effective Protection</p>
+
+                    <!-- Upload Area -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📸</div>
+                        <h3>Drag & Drop Image Here</h3>
+                        <p>or click to browse</p>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                    </div>
+
+                    <!-- File Info -->
+                    <div class="file-info" id="fileInfo" style="display: none;">
+                        <div class="file-preview">
+                            <img id="previewImage" src="" alt="Preview">
+                        </div>
+                        <div class="file-details">
+                            <p><strong>File:</strong> <span id="fileName"></span></p>
+                            <p><strong>Size:</strong> <span id="fileSize"></span></p>
+                            <p><strong>Type:</strong> <span id="fileType"></span></p>
+                        </div>
+                        <button class="btn-secondary" id="changeFileBtn">Change File</button>
+                    </div>
+
+                    <!-- Protection Options -->
+                    <div class="protection-options" id="protectionOptions" style="display: none;">
+                        <h3>Protection Settings</h3>
+                        
+                        <div class="form-group">
+                            <label for="ownerName">Owner Name (for watermark)</label>
+                            <input type="text" id="ownerName" placeholder="e.g., John Doe" value="DeepSafe User">
+                        </div>
+
+                        <div class="protection-layers">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="faceProtection" checked>
+                                <label for="faceProtection">
+                                    <span class="layer-name">🎭 Anti-Deepfake</span>
+                                    <span class="layer-desc">Prevents face swapping and deepfake generation</span>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="editProtection" checked>
+                                <label for="editProtection">
+                                    <span class="layer-name">✏️ Anti-Editing</span>
+                                    <span class="layer-desc">Prevents AI-based image editing and manipulation</span>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="watermark" checked>
+                                <label for="watermark">
+                                    <span class="layer-name">🔖 Watermark</span>
+                                    <span class="layer-desc">Adds invisible ownership watermark</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="watermarkText">Custom Watermark Text (optional)</label>
+                            <input type="text" id="watermarkText" placeholder="Leave empty for default">
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons" id="actionButtons" style="display: none;">
+                        <button class="btn-primary" id="protectBtn">
+                            <span class="btn-text">🛡️ Protect Image</span>
+                            <span class="btn-loader" style="display: none;">Processing...</span>
+                        </button>
+                        <button class="btn-secondary" id="cancelBtn">Cancel</button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-container" id="progressContainer" style="display: none;">
+                        <div class="progress-info">
+                            <span>Processing image...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p class="processing-hint">This usually takes 4-8 seconds. Please wait...</p>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div class="error-message" id="errorMessage" style="display: none;">
+                        <span class="error-icon">⚠️</span>
+                        <div>
+                            <p class="error-title">Error</p>
+                            <p class="error-text" id="errorText"></p>
+                        </div>
+                        <button class="error-close" onclick="document.getElementById('errorMessage').style.display='none'">×</button>
+                    </div>
+
+                    <!-- Success Message -->
+                    <div class="success-message" id="successMessage" style="display: none;">
+                        <div class="success-content">
+                            <span class="success-icon">✅</span>
+                            <div>
+                                <p class="success-title">Protection Complete!</p>
+                                <p class="success-text">Your image has been protected successfully.</p>
+                                <div class="success-details" id="successDetails"></div>
+                            </div>
+                        </div>
+                        <div class="success-actions">
+                            <button class="btn-primary" id="downloadBtn">
+                                📥 Download Protected Image
+                            </button>
+                            <button class="btn-secondary" id="newUploadBtn">Upload Another</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Section -->
+                <section class="info-section">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-icon">⚡</div>
+                            <h3>Fast Processing</h3>
+                            <p>Protect images in 4-8 seconds on CPU-only hardware</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">🎯</div>
+                            <h3>Multi-Layer Protection</h3>
+                            <p>Anti-deepfake, anti-editing, and watermarking all-in-one</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">🔒</div>
+                            <h3>Privacy Focused</h3>
+                            <p>Images are processed and deleted. No data stored on server</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">📱</div>
+                            <h3>Universal Format</h3>
+                            <p>Works with JPG, PNG, BMP, GIF, and TIFF formats</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- How It Works -->
+                <section class="how-it-works">
+                    <h2>How It Works</h2>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <h3>Upload Image</h3>
+                            <p>Choose your photo to protect</p>
+                        </div>
+                        <div class="step-arrow">→</div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <h3>Configure Protection</h3>
+                            <p>Select protection layers and options</p>
+                        </div>
+                        <div class="step-arrow">→</div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <h3>Process & Download</h3>
+                            <p>Get your protected image in seconds</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FAQ Section -->
+                <section class="faq-section">
+                    <h2>Frequently Asked Questions</h2>
+                    <div class="faq-items">
+                        <details class="faq-item">
+                            <summary>How does DeepSafe protect images?</summary>
+                            <p>DeepSafe applies three protection layers: anti-deepfake face protection, anti-editing modifications, and invisible watermarking. These work together to prevent AI-based attacks and manipulation.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary>Is my image stored on the server?</summary>
+                            <p>No. Your images are processed and automatically deleted after protection. Only the protected version is temporarily available for download. We don't store any personal data.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary>What image formats are supported?</summary>
+                            <p>We support JPG, JPEG, PNG, BMP, GIF, and TIFF formats. Maximum file size is 50MB.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary>Will the protected image look different?</summary>
+                            <p>The protection is mostly invisible to the human eye. You might notice very subtle changes in certain areas, but the image remains visually suitable for sharing on social media.</p>
+                        </details>
+                        <details class="faq-item">
+                            <summary>Can I use this for commercial purposes?</summary>
+                            <p>Yes! DeepSafe is designed for both personal and commercial use. Check the LICENSE file for detailed terms.</p>
+                        </details>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Verification Section (New) -->
+            <div class="verification-section tab-content" id="verifyTab" style="display: none;">
+                <div class="upload-container">
+                    <h2>🔍 Verify Image Protection</h2>
+                    <p class="subtitle">Check if an image is protected with DeepSafe</p>
+
+                    <!-- Upload Area for Verification -->
+                    <div class="upload-area" id="verifyUploadArea">
+                        <div class="upload-icon">🔍</div>
+                        <h3>Drag & Drop Image to Verify</h3>
+                        <p>or click to browse</p>
+                        <input type="file" id="verifyFileInput" accept="image/*" hidden>
+                    </div>
+
+                    <!-- Verify File Info -->
+                    <div class="file-info" id="verifyFileInfo" style="display: none;">
+                        <div class="file-preview">
+                            <img id="verifyPreviewImage" src="" alt="Preview">
+                        </div>
+                        <div class="file-details">
+                            <p><strong>File:</strong> <span id="verifyFileName"></span></p>
+                            <p><strong>Size:</strong> <span id="verifyFileSize"></span></p>
+                            <p><strong>Type:</strong> <span id="verifyFileType"></span></p>
+                        </div>
+                        <button class="btn-secondary" id="verifyChangeFileBtn">Change File</button>
+                    </div>
+
+                    <!-- Verify Action Buttons -->
+                    <div class="action-buttons" id="verifyActionButtons" style="display: none;">
+                        <button class="btn-primary" id="verifyBtn">
+                            <span class="btn-text">🔍 Verify Image</span>
+                            <span class="btn-loader" style="display: none;">Analyzing...</span>
+                        </button>
+                        <button class="btn-secondary" id="verifyCancelBtn">Cancel</button>
+                    </div>
+
+                    <!-- Verify Progress -->
+                    <div class="progress-container" id="verifyProgressContainer" style="display: none;">
+                        <div class="progress-info">
+                            <span>Analyzing image...</span>
+                            <span id="verifyProgressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="verifyProgressFill"></div>
+                        </div>
+                        <p class="processing-hint">Checking watermarks and protection layers...</p>
+                    </div>
+
+                    <!-- Verification Error -->
+                    <div class="error-message" id="verifyErrorMessage" style="display: none;">
+                        <span class="error-icon">⚠️</span>
+                        <div>
+                            <p class="error-title">Error</p>
+                            <p class="error-text" id="verifyErrorText"></p>
+                        </div>
+                        <button class="error-close" onclick="document.getElementById('verifyErrorMessage').style.display='none'">×</button>
+                    </div>
+
+                    <!-- Verification Results -->
+                    <div class="verification-results" id="verificationResults" style="display: none;">
+                        <div class="result-header">
+                            <span class="result-icon" id="resultIcon"></span>
+                            <div>
+                                <h3 class="result-title" id="resultTitle"></h3>
+                                <p class="result-subtitle" id="resultSubtitle"></p>
+                            </div>
+                        </div>
+
+                        <!-- Protection Status -->
+                        <div class="result-section">
+                            <h4>🛡️ Protection Status</h4>
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <span class="status-label">Is Protected:</span>
+                                    <span class="status-value" id="isProtected"></span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">Confidence:</span>
+                                    <span class="status-value" id="confidenceScore"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Watermark Detection -->
+                        <div class="result-section">
+                            <h4>🔖 Watermark Detection</h4>
+                            <div class="detection-grid" id="watermarkDetection"></div>
+                        </div>
+
+                        <!-- Protection Indicators -->
+                        <div class="result-section">
+                            <h4>🔒 Protection Indicators</h4>
+                            <div class="indicators-grid" id="protectionIndicators"></div>
+                        </div>
+
+                        <!-- Manipulation Indicators -->
+                        <div class="result-section">
+                            <h4>⚠️ Manipulation Check</h4>
+                            <div class="manipulation-grid" id="manipulationIndicators"></div>
+                        </div>
+
+                        <!-- Quality Metrics -->
+                        <div class="result-section">
+                            <h4>📊 Image Quality Metrics</h4>
+                            <div class="metrics-grid" id="qualityMetrics"></div>
+                        </div>
+
+                        <div class="result-actions">
+                            <button class="btn-secondary" id="verifyNewUploadBtn">Verify Another Image</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🛡️ DeepSafe v2.0 - Lightweight AI-Resistant Image Protection</p>
+            <p><small>Protect your photos from deepfakes and unauthorized AI use</small></p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

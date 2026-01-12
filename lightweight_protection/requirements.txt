@@ -1,0 +1,21 @@
+# Lightweight Protection System Requirements
+# Single Python 3.10+ environment - No GPU needed!
+
+# Core dependencies (~50MB total)
+opencv-python>=4.8.0
+numpy>=1.24.0
+pillow>=10.0.0
+scipy>=1.11.0
+PyWavelets>=1.4.1
+
+# Optional for C2PA (add later)
+# c2pa-python>=0.3.0
+
+# For API (if needed)
+fastapi>=0.104.0
+uvicorn>=0.24.0
+python-multipart>=0.0.6
+
+# For queue processing (if needed)
+# celery>=5.3.0
+# redis>=5.0.0

@@ -1,0 +1,13 @@
+# Flask Web Application Requirements
+# Add these to your existing requirements.txt
+
+flask>=3.0.0
+flask-cors>=4.0.0
+werkzeug>=3.0.0
+
+# Already in lightweight_protection/requirements.txt but also needed here:
+# opencv-python>=4.8.0
+# numpy>=1.24.0
+# pillow>=10.0.0
+# scipy>=1.11.0
+# PyWavelets>=1.4.1
